@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4"><i class="bi bi-person-badge"></i> Staff Dashboard</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Create Content</h5>
+                    <p class="card-text">Create new units, topics, and educational content.</p>
+                    <a href="#" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Create Content
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Manage Assessments</h5>
+                    <p class="card-text">Create and manage MCQ questions for topics.</p>
+                    <a href="#" class="btn btn-primary">
+                        <i class="bi bi-question-circle"></i> Manage MCQs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Upload Notes</h5>
+                    <p class="card-text">Upload PDF and text notes for topics.</p>
+                    <a href="#" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> Upload
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">View Reports</h5>
+                    <p class="card-text">View student performance and analytics.</p>
+                    <a href="#" class="btn btn-primary">
+                        <i class="bi bi-bar-chart"></i> Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

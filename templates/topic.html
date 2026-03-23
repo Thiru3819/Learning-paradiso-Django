@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'learning:home' %}">Home</a></li>
+            <li class="breadcrumb-item active">{{ topic.name }}</li>
+        </ol>
+    </nav>
+    
+    <h1 class="mb-4">{{ topic.name }}</h1>
+    
+    <!-- Tabs for different sections -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#overview">Overview</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#content">Content</a>
+        </li>
+        {% if user.is_staff %}
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#notes">Notes</a>
+            </li>
+        {% endif %}
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#mcq">MCQ Assessment</a>
+        </li>
+    </ul>
+    
+    <div class="tab-content">
+        <!-- Overview Tab -->
+        <div class="tab-pane fade show active" id="overview">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Topic Overview</h5>
+                    <p>{{ topic.description }}</p>
+                    {% if topic.video_url %}
+                        <div class="mt-4">
+                            <h6>Video Lecture</h6>
+                            <div class="ratio ratio-16x9">
+                                <iframe src="{{ topic.video_url }}" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content Tab -->
+        <div class="tab-pane fade" id="content">
+            {% if text_content %}
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Explanation</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ text_content.explanation|safe }}
+                    </div>
+                </div>
+                
+                {% if text_content.example %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">Example</h5>
+                        </div>
+                        <div class="card-body">
+                            {{ text_content.example|safe }}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                {% if text_content.analogy %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">Analogy</h5>
+                        </div>
+                        <div class="card-body">
+                            {{ text_content.analogy|safe }}
+                        </div>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">No content available for this topic yet.</div>
+            {% endif %}
+        </div>
+        
+        <!-- MCQ Assessment Tab -->
+        <div class="tab-pane fade" id="mcq">
+            {% if mcq_questions %}
+                <form id="mcqForm">
+                    {% csrf_token %}
+                    <div class="card">
+                        <div class="card-body">
+                            {% for question in mcq_questions %}
+                                <div class="mb-4 pb-4 border-bottom">
+                                    <h6>Question {{ forloop.counter }}: {{ question.question_text }}</h6>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="q{{ question.id }}" 
+                                               value="a" id="q{{ question.id }}_a">
+                                        <label class="form-check-label" for="q{{ question.id }}_a">
+                                            A) {{ question.option_a }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="q{{ question.id }}" 
+                                               value="b" id="q{{ question.id }}_b">
+                                        <label class="form-check-label" for="q{{ question.id }}_b">
+                                            B) {{ question.option_b }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="q{{ question.id }}" 
+                                               value="c" id="q{{ question.id }}_c">
+                                        <label class="form-check-label" for="q{{ question.id }}_c">
+                                            C) {{ question.option_c }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="q{{ question.id }}" 
+                                               value="d" id="q{{ question.id }}_d">
+                                        <label class="form-check-label" for="q{{ question.id }}_d">
+                                            D) {{ question.option_d }}
+                                        </label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Submit Assessment
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                {% if mcq_result %}
+                    <div class="alert alert-info mt-4">
+                        <h5>Your Last Attempt:</h5>
+                        <p class="mb-0">Score: {{ mcq_result.score }} | Percentage: {{ mcq_result.percentage|floatformat:1 }}%</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">No assessment available for this topic.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('mcqForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const responses = {};
+        document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+            const questionId = radio.name.replace('q', '');
+            responses[questionId] = radio.value;
+        });
+        
+        try {
+            const response = await fetch('{% url "learning:save_mcq_attempt" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrf-token]').value,
+                },
+                body: JSON.stringify({
+                    topic_slug: '{{ topic.slug }}',
+                    responses: responses,
+                }),
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                alert(`Score: ${data.score}/${data.total} (${data.percentage.toFixed(1)}%)`);
+                window.location.reload();
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    });
+</script>
+{% endblock %}

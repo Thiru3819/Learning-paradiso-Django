@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Message with {{ other_user.full_name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h3 class="mb-4">{{ other_user.full_name }}</h3>
+            
+            <div class="card mb-4" style="height: 400px; overflow-y: auto;">
+                <div class="card-body">
+                    {% for message in messages %}
+                        <div class="mb-3 {% if message.sender == user %}text-end{% endif %}">
+                            <div class="badge {% if message.sender == user %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ message.sender.full_name }} • {{ message.created_at|time:"H:i" }}
+                            </div>
+                            <p class="mt-2">{{ message.content }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted text-center">No messages yet. Start the conversation!</p>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+            
+            <a href="{% url 'messaging:list' %}" class="btn btn-secondary mt-4">Back to Messages</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

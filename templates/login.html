@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center" style="min-height: 80vh;">
+    <div class="card" style="width: 100%; max-width: 400px;">
+        <div class="card-body p-5">
+            <h2 class="card-title text-center mb-4">
+                <i class="bi bi-door-open"></i> {{ app_name }}
+            </h2>
+            
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="form-text text-danger">{{ form.email.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    {{ form.password.label_tag }}
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="form-text text-danger">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    {{ form.role.label_tag }}
+                    {{ form.role }}
+                    {% if form.role.errors %}
+                        <div class="form-text text-danger">{{ form.role.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </button>
+            </form>
+            
+            <hr class="my-4">
+            
+            <p class="text-center text-muted small mb-0">
+                Demo Credentials:<br>
+                <strong>Email:</strong> teacher@lms.com<br>
+                <strong>Role:</strong> Staff
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

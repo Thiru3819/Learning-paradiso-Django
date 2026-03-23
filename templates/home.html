@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Home - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">
+        <i class="bi bi-house"></i> Learning Courses
+    </h1>
+    
+    {% if units %}
+        {% for unit in units %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">{{ unit.name }}</h3>
+                    <small>{{ unit.description }}</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for topic in unit.topics.all %}
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            {% if topic.slug in topic_access and topic_access|get_item:topic.slug %}
+                                                <i class="bi bi-unlock text-success"></i>
+                                            {% else %}
+                                                <i class="bi bi-lock text-warning"></i>
+                                            {% endif %}
+                                            {{ topic.name }}
+                                        </h5>
+                                        <p class="card-text text-muted small">{{ topic.description }}</p>
+                                    </div>
+                                    <div class="card-footer bg-light">
+                                        {% if topic.slug in topic_access and topic_access|get_item:topic.slug %}
+                                            <a href="{% url 'learning:topic' topic.slug %}" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-arrow-right"></i> View
+                                            </a>
+                                        {% else %}
+                                            <button class="btn btn-sm btn-secondary" disabled>Locked</button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No courses available yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter for topic access lookup in template
+    Filters = {
+        get_item: function(dict, key) {
+            return dict[key];
+        }
+    };
+</script>
+{% endblock %}

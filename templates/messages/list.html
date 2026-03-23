@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Messages - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4"><i class="bi bi-chat-dots"></i> Messages</h1>
+    
+    {% if threads %}
+        <div class="list-group">
+            {% for thread in threads %}
+                <a href="{% url 'messaging:thread' thread.user2.id if thread.user1 == user else thread.user1.id %}" 
+                   class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">
+                            {% if thread.user1 == user %}
+                                {{ thread.user2.full_name }}
+                            {% else %}
+                                {{ thread.user1.full_name }}
+                            {% endif %}
+                        </h6>
+                        <small class="text-muted">{{ thread.last_message_at|date:"SHORT_DATE_FORMAT" }}</small>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No messages yet. Start a conversation!
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
